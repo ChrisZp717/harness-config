@@ -66,38 +66,10 @@
 若有测试被跳过，宣称"测试通过"即为错误。
 默认原则：主动暴露不确定性，绝不掩盖。
 
-### monorepo 环境约束
-
-- Node 版本 >= 24.0.0
-- 统一使用 npm（package-lock.json），不要混用 pnpm/yarn
-- ESLint + Prettier 规则由 `@pkpmcloud/harness-config/configs/` 提供基座
-
-### 仓库导航
-
-- `dep/` — 共享依赖包，通过 workspace 协议互相引用，发布到私有 npm registry
-- `apps/` — 业务应用，每个应用是独立可部署单元
-- `.claude/` — AI Harness 配置，由 `@pkpmcloud/harness-config` 管理
-
 ### 禁止事项
 
-- 不要在 monorepo 根目录直接写业务代码
-- 不要用 `npm link` 替代 workspace 协议
 - 不要将敏感信息（token、密码）提交到仓库
 - 不要引入与现有方案冲突的技术栈
-
-## 按上下文激活规则 (CONTEXTUAL)
-
-以下规则仅在编辑对应文件/目录时适用。在无关任务中可忽略。
-
-### 跨项目修改
-
-> 触发条件: 同时修改 `dep/` 和 `apps/` 中的文件，或修改 `dep/` 包时
-
-- 修改 `dep/` 下的包前，必须检查下游消费者的兼容性
-- dep 包的版本号严格遵循 semver
-- 不要在一个 commit 中同时修改 dep 包和 app —— 分开提交
-- app 层不直接互相引用 —— 通过 dep 包或 EventBus 通信
-- 新增 dep 包前考虑是否已有类似功能的包
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 
