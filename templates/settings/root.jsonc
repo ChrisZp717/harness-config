@@ -7,7 +7,8 @@
       "Bash(git: push --force)",
       "Edit(**/.env)",
       "Edit(**/.env.local)",
-      "Edit(**/.npmrc)"
+      "Edit(**/.npmrc)",
+      "Bash(npm: publish)"
     ],
 
     "allow": [
@@ -24,16 +25,12 @@
 
     "ask": [
       "Bash(git: commit, push, tag, merge, rebase, checkout)",
-      "Bash(npm: install, uninstall, update, publish, link)",
+      "Bash(npm: install, uninstall, update, link)",
       "Bash(npx: *)",
       "Edit(**/*.lock)",
       "Edit(**/package.json)",
       "Edit(dep/**/src/**)",
       "Edit(dep/**/package.json)"
-    ],
-
-    "additionalDeny": [
-      "Bash(npm: publish)"
     ]
   },
 
