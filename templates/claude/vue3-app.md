@@ -1,10 +1,11 @@
 <!-- ═══ HARNESS:AUTO — 由 @pkpmcloud/harness-config 管理，harness sync 会覆盖 ═══ -->
 
-## AI 协作规则
+## 始终生效规则 (ALWAYS)
 
-### 通用规则
+以下规则适用于本项目中的所有任务，无例外。
 
-除非显式覆盖，否则本规则适用于本项目中的所有任务。
+### 通用协作规则
+
 核心倾向：非琐碎工作，谨慎优先于速度；琐碎任务可自主判断处理。
 
 #### 规则一：先思后码（Think Before Coding）
@@ -65,9 +66,7 @@
 若有测试被跳过，宣称"测试通过"即为错误。
 默认原则：主动暴露不确定性，绝不掩盖。
 
-### Vue 3 专属规则
-
-#### 代码规范
+### Vue 3 代码规范
 
 - 使用 `<script setup lang="ts">` 语法，不要使用 Options API 或 `defineComponent`
 - 组件名使用 PascalCase，文件名使用 kebab-case 或 PascalCase（与组件名一致）
@@ -76,15 +75,7 @@
 - 使用 Pinia 进行状态管理（新项目/新功能）—— 存量 Vuex 项目保持现有方案，不要混用
 - 样式使用 `<style scoped lang="scss">`，不要写全局样式（除非明确是全局样式文件）
 
-#### 目录规范
-
-- 组件放在 `src/components/` 下，按功能分子目录
-- 页面放在 `src/views/` 下，与路由路径对应
-- 工具函数放在 `src/utils/` 下，按功能模块拆分文件
-- 类型定义放在 `src/types/` 下
-- 静态资源放在 `src/assets/` 下
-
-#### 禁止事项
+### 禁止事项
 
 - 不要在模板中写复杂逻辑 —— 提取为 computed
 - 不要直接操作 DOM（`document.querySelector` 等）—— 使用 ref + template ref
@@ -92,6 +83,20 @@
 - 不要引入 moment.js —— 使用 dayjs
 - 不要在组件内硬编码 API 地址 —— 使用环境变量或配置文件
 - 不要使用 `any` 类型 —— 至少用 `unknown` 或 `Record<string, unknown>`
+
+## 按上下文激活规则 (CONTEXTUAL)
+
+以下规则仅在编辑对应文件/目录时适用。在无关任务中可忽略。
+
+### 目录规范
+
+> 触发条件: 新建文件或移动文件时
+
+- 组件放在 `src/components/` 下，按功能分子目录
+- 页面放在 `src/views/` 下，与路由路径对应
+- 工具函数放在 `src/utils/` 下，按功能模块拆分文件
+- 类型定义放在 `src/types/` 下
+- 静态资源放在 `src/assets/` 下
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 

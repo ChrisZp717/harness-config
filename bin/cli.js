@@ -59,7 +59,75 @@ function ask(rl, question) {
   });
 }
 
-// ─── helper: auto-detect project type ─────────────────────────────────
+// ─── helpers: tech-stack detection ────────────────────────────────────
+
+function detectVueVersion(deps) {
+  const vueVer = deps['vue'] ? deps['vue'].replace(/^[\^~>=<]/, '') : '';
+  if (vueVer.startsWith('3.')) return 3;
+  if (vueVer.startsWith('2.')) return 2;
+  if (vueVer.startsWith('3')) return 3;
+  if (vueVer.startsWith('2')) return 2;
+  // fallback: check for Vue 3–only packages
+  if (deps['@vitejs/plugin-vue'] || deps['pinia']) return 3;
+  // fallback: check for Vue 2–only packages
+  if (deps['vue-class-component'] || deps['vue-property-decorator']) return 2;
+  // fallback: scan .vue files for <script setup> (Vue 3) or class component (Vue 2)
+  try {
+    const vueFiles = findFilesSync(path.join(process.cwd(), 'src'), /\.vue$/);
+    for (const f of vueFiles.slice(0, 5)) {
+      const content = fs.readFileSync(f, 'utf-8');
+      if (/<script\s+setup/.test(content)) return 3;
+      if (/@Component/.test(content)) return 2;
+    }
+  } catch { /* can't scan */ }
+  return null;
+}
+
+function detectBuilder(cwd, deps) {
+  const hasViteConfig = fs.existsSync(path.join(cwd, 'vite.config.ts')) ||
+    fs.existsSync(path.join(cwd, 'vite.config.js'));
+  const hasVueConfig = fs.existsSync(path.join(cwd, 'vue.config.js'));
+  const hasViteDep = deps['vite'] || deps['@vitejs/plugin-vue'];
+  const hasVueCliDep = deps['@vue/cli-service'];
+
+  if (hasViteConfig || hasViteDep) return 'vite';
+  if (hasVueConfig || hasVueCliDep) return 'vue-cli';
+  return null;
+}
+
+function detectMicroFE(cwd, deps) {
+  if (deps['qiankun']) return 'qiankun';
+  // check main.ts / main.js for qiankun lifecycle exports
+  for (const entry of ['src/main.ts', 'src/main.js', 'src/index.ts', 'src/index.js']) {
+    const p = path.join(cwd, entry);
+    if (fs.existsSync(p)) {
+      try {
+        const content = fs.readFileSync(p, 'utf-8');
+        if (/registerMicroApps|start\s*\(|export\s+(async\s+)?function\s+(bootstrap|mount|unmount)/.test(content)) {
+          return 'qiankun';
+        }
+      } catch { /* can't read */ }
+    }
+  }
+  // check for qiankun directory
+  if (fs.existsSync(path.join(cwd, 'src', 'qiankun'))) return 'qiankun';
+  return null;
+}
+
+function findFilesSync(dir, pattern, maxDepth = 2) {
+  const results = [];
+  try {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isFile() && pattern.test(e.name)) results.push(full);
+      if (e.isDirectory() && maxDepth > 0 && !e.name.startsWith('.') && e.name !== 'node_modules') {
+        results.push(...findFilesSync(full, pattern, maxDepth - 1));
+      }
+    }
+  } catch { /* permission error */ }
+  return results;
+}
 
 function detectProjectType(cwd) {
   const pkg = safeReadJSON(path.join(cwd, 'package.json'));
@@ -91,22 +159,44 @@ function detectProjectType(cwd) {
     // permissions error reading subdirectories — not root
   }
 
-  // Vue version detection: strip range prefix before checking major
-  const vueVer = deps['vue'] ? deps['vue'].replace(/^[\^~>=<]/, '') : '';
-  if (vueVer.startsWith('3')) return 'vue3-app';
-  if (vueVer.startsWith('2')) return 'vue2-app';
+  // Vue version detection (takes priority over builder detection)
+  const vueVersion = detectVueVersion(deps);
+  if (vueVersion === 3) return 'vue3-app';
+  if (vueVersion === 2) return 'vue2-app';
 
-  // heuristic: check for vite.config
+  // heuristic: check for vite.config (likely Vue 3 if vue dep exists)
   if (fs.existsSync(path.join(cwd, 'vite.config.ts')) || fs.existsSync(path.join(cwd, 'vite.config.js'))) {
     if (deps['vue']) return 'vue3-app';
   }
 
-  // Check for vue.config.js (Vue CLI)
+  // Check for vue.config.js (Vue CLI — could be 2 or 3, but version detection above handles that)
   if (fs.existsSync(path.join(cwd, 'vue.config.js'))) {
-    if (deps['@vue/cli-service']) return 'vue2-app';
+    if (deps['@vue/cli-service']) return 'vue3-app'; // default to vue3-app for Vue CLI (version already checked)
   }
 
   return 'standalone';
+}
+
+function detectTechStack(cwd) {
+  const pkg = safeReadJSON(path.join(cwd, 'package.json'));
+  if (!pkg) return null;
+
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+
+  return {
+    type: detectProjectType(cwd),
+    vueVersion: detectVueVersion(deps),
+    builder: detectBuilder(cwd, deps),
+    microFE: detectMicroFE(cwd, deps),
+    hasTypeScript: !!(deps['typescript'] || fs.existsSync(path.join(cwd, 'tsconfig.json'))),
+    hasRouter: !!(deps['vue-router']),
+    hasStore: !!(deps['vuex'] || deps['pinia']),
+    storeType: deps['pinia'] ? 'pinia' : (deps['vuex'] ? 'vuex' : null),
+    hasESLint: !!(deps['eslint'] || fs.existsSync(path.join(cwd, '.eslintrc.js')) || fs.existsSync(path.join(cwd, 'eslint.config.js'))),
+    hasElementUI: !!(deps['element-ui']),
+    hasElementPlus: !!(deps['element-plus']),
+    uiLib: deps['element-plus'] ? 'element-plus' : (deps['element-ui'] ? 'element-ui' : (deps['tdesign-vue-next'] ? 'tdesign' : null)),
+  };
 }
 
 // ─── helper: file I/O ─────────────────────────────────────────────────
@@ -227,15 +317,16 @@ function getSettingsTemplateType(projectType) {
 
 async function cmdInit(options) {
   const cwd = process.cwd();
-  const detected = options.type || detectProjectType(cwd);
+  const stack = detectTechStack(cwd);
+  const detected = options.type || (stack ? stack.type : null);
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 
-  const pkg = safeReadJSON(path.join(PACKAGE_ROOT, 'package.json'));
-  console.log(`\n  ${PKG_NAME} v${pkg ? pkg.version : '?'}`);
+  const harnessPkg = safeReadJSON(path.join(PACKAGE_ROOT, 'package.json'));
+  console.log(`\n  ${PKG_NAME} v${harnessPkg ? harnessPkg.version : '?'}`);
   console.log('  ─────────────────────────────────────────────\n');
 
-  // Step 1: Confirm project type
+  // Step 1: Show detected tech stack & confirm project type
   const types = {
     dep: 'dep 共享包',
     'vue2-app': 'Vue 2 微应用',
@@ -244,12 +335,25 @@ async function cmdInit(options) {
     standalone: '独立仓库（通用）',
   };
 
+  if (stack) {
+    const parts = [];
+    if (stack.vueVersion) parts.push(`Vue ${stack.vueVersion}`);
+    if (stack.builder) parts.push(stack.builder === 'vite' ? 'Vite' : 'Vue CLI');
+    if (stack.microFE) parts.push(stack.microFE);
+    if (stack.hasTypeScript) parts.push('TypeScript');
+    if (stack.uiLib) parts.push(stack.uiLib);
+    if (stack.hasRouter) parts.push('Vue Router');
+    if (stack.storeType) parts.push(stack.storeType);
+    if (stack.hasESLint) parts.push('ESLint');
+    if (parts.length > 0) console.log(`  检测到: ${parts.join(' + ')}`);
+  }
+
   let projectType;
   if (options.type && types[options.type]) {
     projectType = options.type;
     console.log(`  项目类型: ${types[projectType]}（由 --type 指定）`);
   } else if (detected) {
-    console.log(`  检测到项目类型: ${types[detected]}`);
+    console.log(`  匹配模板: ${types[detected]}`);
     const confirm = await ask(rl, `  确认? [Y/n / 选择其他: ${Object.keys(types).join(', ')}] `);
     if (confirm === '' || confirm.toLowerCase() === 'y') {
       projectType = detected;

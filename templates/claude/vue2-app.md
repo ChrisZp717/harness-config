@@ -1,10 +1,11 @@
 <!-- ═══ HARNESS:AUTO — 由 @pkpmcloud/harness-config 管理，harness sync 会覆盖 ═══ -->
 
-## AI 协作规则
+## 始终生效规则 (ALWAYS)
 
-### 通用规则
+以下规则适用于本项目中的所有任务，无例外。
 
-除非显式覆盖，否则本规则适用于本项目中的所有任务。
+### 通用协作规则
+
 核心倾向：非琐碎工作，谨慎优先于速度；琐碎任务可自主判断处理。
 
 #### 规则一：先思后码（Think Before Coding）
@@ -65,31 +66,17 @@
 若有测试被跳过，宣称"测试通过"即为错误。
 默认原则：主动暴露不确定性，绝不掩盖。
 
-### Vue 2 + qiankun 专属规则
-
-#### 微前端约束 —— 必须遵守
-
-- 入口文件 `src/main.ts` 必须导出 qiankun 生命周期：`bootstrap`、`mount`、`unmount`
-- `vue.config.js` 必须配置 `output.library` 和 `output.libraryTarget: 'umd'`，否则主应用无法加载
-- devServer 必须配置 `headers: { 'Access-Control-Allow-Origin': '*' }`
-- 通过 `externals` 排除主应用注入的依赖（vue、element-ui、vue-router、vuex 等），不要在 `dependencies` 中重复安装
-- 微应用路由 base 必须与主应用注册的 `activeRule` 匹配
-
-#### 代码规范
+### Vue 2 代码规范
 
 - 使用 `vue-class-component` + `vue-property-decorator` 语法（团队统一风格）
 - 组件名 PascalCase，文件名与组件名一致
 - Props 使用 `@Prop` 装饰器，必须指定类型和默认值
 - 使用 Vuex 进行状态管理（module 模式），不要引入 Pinia
 - 样式使用 `<style scoped lang="scss">`，不要写全局样式
-
-#### 与主应用通信
-
-- 通过 `window.EventBus` 进行跨应用事件通信（`$emit` / `$on` / `$off`）
-- 通过 `window._Shared` 获取主应用注入的共享数据/工具
+- 与主应用通信：通过 `window.EventBus`（`$emit` / `$on` / `$off`）和 `window._Shared` 获取共享数据
 - 不要直接访问其他微应用的 DOM 或内部状态
 
-#### 禁止事项
+### 禁止事项
 
 - 不要在 `dependencies` 中安装主应用 externals 已提供的包（vue、element-ui、vue-router、vuex、axios、lodash）
 - 不要修改 `window._Vue` 等全局注入对象
@@ -97,6 +84,20 @@
 - 不要直接操作 DOM（`document.querySelector` 等）
 - 不要引入 moment.js —— 使用 dayjs
 - 不要硬编码 API 地址
+
+## 按上下文激活规则 (CONTEXTUAL)
+
+以下规则仅在编辑对应文件/目录时适用。在无关任务中可忽略。
+
+### qiankun 微前端约束
+
+> 触发条件: 编辑 `src/main.ts`、`vue.config.js` 或涉及构建配置时
+
+- 入口文件 `src/main.ts` 必须导出 qiankun 生命周期：`bootstrap`、`mount`、`unmount`
+- `vue.config.js` 必须配置 `output.library` 和 `output.libraryTarget: 'umd'`，否则主应用无法加载
+- devServer 必须配置 `headers: { 'Access-Control-Allow-Origin': '*' }`
+- 通过 `externals` 排除主应用注入的依赖，不要在 `dependencies` 中重复安装
+- 微应用路由 base 必须与主应用注册的 `activeRule` 匹配
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 
