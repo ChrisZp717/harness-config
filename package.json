@@ -1,6 +1,6 @@
 {
   "name": "@pkpmcloud/harness-config",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "PKPMCloud 前端项目 AI Harness 统一配置工具 — 一键接入 CLAUDE.md、权限、hooks、skills",
   "private": false,
   "license": "MIT",
