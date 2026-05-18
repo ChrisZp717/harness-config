@@ -8,7 +8,7 @@
 - 组件名使用 PascalCase，文件名使用 kebab-case 或 PascalCase（与组件名一致）
 - Props / Emits 必须有 TypeScript 类型定义，使用 `defineProps<Props>()` 和 `defineEmits<Emits>()`
 - 使用 `ref` / `computed` 而非 `reactive`（`reactive` 有解构丢失响应性的问题）
-- 使用 Pinia 进行状态管理，不要引入 Vuex
+- 使用 Pinia 进行状态管理（新项目/新功能）—— 存量 Vuex 项目保持现有方案，不要混用
 - 样式使用 `<style scoped lang="scss">`，不要写全局样式（除非明确是全局样式文件）
 
 ### 目录规范
