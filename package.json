@@ -1,0 +1,27 @@
+{
+  "name": "@pkpmcloud/harness-config",
+  "version": "0.1.0",
+  "description": "PKPMCloud 前端项目 AI Harness 统一配置工具 — 一键接入 CLAUDE.md、权限、hooks、skills",
+  "private": false,
+  "license": "MIT",
+  "bin": {
+    "harness": "./bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "templates/",
+    "configs/",
+    "hooks/",
+    "skills/",
+    "mcp/"
+  ],
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "registry": "http://222.249.116.8:9010/"
+  }
+}

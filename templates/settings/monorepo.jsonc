@@ -1,0 +1,43 @@
+{
+  // ═══ HARNESS:AUTO — 由 @pkpmcloud/harness-config 管理，harness sync 会覆盖 ═══
+
+  "permissions": {
+    "deny": [
+      "Bash(rm: -rf)",
+      "Bash(git: push --force)",
+      "Edit(**/.env)",
+      "Edit(**/.env.local)",
+      "Edit(**/.npmrc)"
+    ],
+
+    "allow": [
+      "Bash(git: diff, status, log, branch, rev-parse, remote, fetch)",
+      "Bash(npm: run, ls, list, view, outdated, why, whoami)",
+      "Bash(node: --version, -v, -e)",
+      "Bash(pwd, whoami, which, dirname, basename)",
+      "WebFetch",
+      "WebSearch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+
+    "ask": [
+      "Bash(git: commit, push, tag, merge, rebase, checkout)",
+      "Bash(npm: install, uninstall, update, publish, link)",
+      "Bash(npx: *)",
+      "Edit(**/*.lock)",
+      "Edit(**/package.json)",
+      "Edit(dep/**/src/**)",
+      "Edit(dep/**/package.json)"
+    ],
+
+    "additionalDeny": [
+      "Bash(npm: publish)"
+    ]
+  },
+
+  "model": "claude-sonnet-4-6"
+
+  // ═══ HARNESS:CUSTOM — 以下为项目自有配置，harness sync 不会覆盖 ═══
+}
