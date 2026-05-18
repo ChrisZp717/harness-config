@@ -2,22 +2,25 @@
 
 ## 项目角色
 
-**Vue 3 应用**，使用 Composition API + Vite 构建（部分旧项目使用 Vue CLI 5）。
+**Vue 3 应用**，使用 Composition API 构建。构建工具因项目创建时间不同而异。
 
 ## 技术栈
 
 - Vue 3.x + Composition API + `<script setup>`
-- Vite（新项目）/ Vue CLI 5（旧项目）
+- **构建工具因项目而异** — 新项目用 Vite（`vite.config.ts`），旧项目用 Vue CLI 5（`vue.config.js`）
 - TypeScript
-- Pinia（状态管理）
+- Pinia（状态管理，替代 Vuex）
 - Vue Router 4
 
 ## 构建 & 命令
 
 ```bash
 npm install          # 安装依赖
-npm run dev          # 本地开发（Vite）
-npm run serve        # 本地开发（Vue CLI）
+
+# 本地开发
+npm run dev          # Vite 项目
+npm run serve        # Vue CLI 项目
+
 npm run build        # 生产构建
 npm run lint         # 代码检查
 ```
@@ -29,7 +32,14 @@ npm run lint         # 代码检查
 | `src/main.ts` | 入口 |
 | `src/router/index.ts` | 路由配置 |
 | `src/stores/index.ts` | Pinia store |
-| `vite.config.ts` / `vue.config.js` | 构建配置 |
+| `vue.config.js` | 构建配置（Vue CLI 项目） |
+| `vite.config.ts` | 构建配置（Vite 项目） |
+
+## 项目自检
+
+- [ ] 确认你的构建工具是 Vite 还是 Vue CLI
+- [ ] 把没用到的构建命令从 HARNESS:CUSTOM 区域中删除
+- [ ] 补充本项目的特有约束
 
 ## 约束
 
