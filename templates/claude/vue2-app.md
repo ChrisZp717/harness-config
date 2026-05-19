@@ -75,8 +75,6 @@
 
 - 不要修改 `window._Vue` 等全局注入对象
 - 不要在模板中写复杂逻辑 —— 提取为 computed
-- 不要直接操作 DOM（`document.querySelector` 等）
-- 不要引入 moment.js —— 使用 dayjs 或最新的浏览器时间 API
 - 不要硬编码 API 地址
 
 ## 按上下文激活规则 (CONTEXTUAL)

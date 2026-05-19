@@ -75,7 +75,6 @@
 - 不要在模板中写复杂逻辑 —— 提取为 computed
 - 不要直接操作 DOM（`document.querySelector` 等）—— 使用 ref + template ref
 - 不要在 `watch` / `watchEffect` 中修改被监听的状态（会导致无限循环）
-- 不要引入 moment.js —— 使用 dayjs 或最新的浏览器时间 API
 - 不要在组件内硬编码 API 地址 —— 使用环境变量或配置文件
 - 不要使用 `any` 类型 —— 至少用 `unknown` 或 `Record<string, unknown>`
 
@@ -87,12 +86,8 @@
 
 > 触发条件: 编辑 `src/main.ts`、`vite.config.ts`、`vue.config.js`、`src/router/` 或 `src/store/modules/qiankun.ts` 时
 
-- **Vite（推荐）**: `vite-plugin-qiankun`，`plugins: [qiankun('app-name', { useDevMode: true })]`，name 必须与主应用一致。入口用 `renderWithQiankun` + `qiankunWindow`。devServer 配 `cors: true` + `origin`。插件自动 UMD
-- **Vue CLI（存量）**: `output.library` + `output.libraryTarget: 'umd'`，CORS headers，手动导出生命周期
-- **App 创建**: 函数内懒初始化 `appInit(container, routerBase)`，不模块顶层 `createApp`。挂载用 `container.querySelector('#app')`。`qiankunWindow.__POWERED_BY_QIANKUN__` 区分独立/微应用模式
-- **通信**: Props → Pinia store（`useQiankunStore`），监听 `qiankun-props-change` 事件同步。向外通知用 `window.dispatchEvent(new CustomEvent(...))`，不用 `window.EventBus`
-- **路由**: base 从 `props.routerBase` 动态获取，路由在 `appInit()` 内创建。Token 从 qiankun store 读取
-- **认证**: Token 由主应用通过 props 传入，axios 拦截器按模式切换来源。认证失败 dispatch `micro-auth-failed`
+- **Vite（推荐）**: `vite-plugin-qiankun`，`plugins: [qiankun('app-name', { useDevMode: true })]`，name 必须与主应用一致。入口用 `renderWithQiankun` + `qiankunWindow`。devServer 配 `cors: true` + `origin`。插件自动 UMD。
+- **Vue CLI（存量）**: `output.library` + `output.libraryTarget: 'umd'`，CORS headers，手动导出生命周期。
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 
