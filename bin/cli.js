@@ -174,6 +174,9 @@ function detectProjectType(cwd) {
     if (deps['@vue/cli-service']) return 'vue3-app'; // default to vue3-app for Vue CLI (version already checked)
   }
 
+  // React detection
+  if (deps['react'] && deps['react-dom']) return 'react-app';
+
   return 'standalone';
 }
 
@@ -183,19 +186,27 @@ function detectTechStack(cwd) {
 
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
 
+  const reactVersion = deps['react'] ? deps['react'].replace(/^[\^~>=<]/, '') : '';
+  const reactRouter = deps['react-router-dom'];
+
   return {
     type: detectProjectType(cwd),
+    framework: deps['react'] ? 'react' : (deps['vue'] ? 'vue' : null),
     vueVersion: detectVueVersion(deps),
+    reactVersion: reactVersion.startsWith('1') ? reactVersion : null,
     builder: detectBuilder(cwd, deps),
     microFE: detectMicroFE(cwd, deps),
     hasTypeScript: !!(deps['typescript'] || fs.existsSync(path.join(cwd, 'tsconfig.json'))),
-    hasRouter: !!(deps['vue-router']),
-    hasStore: !!(deps['vuex'] || deps['pinia']),
-    storeType: deps['pinia'] ? 'pinia' : (deps['vuex'] ? 'vuex' : null),
+    hasRouter: !!(deps['vue-router'] || deps['react-router-dom']),
+    routerType: deps['vue-router'] ? 'vue-router' : (deps['react-router-dom'] ? 'react-router' : null),
+    hasStore: !!(deps['vuex'] || deps['pinia'] || deps['zustand'] || deps['@reduxjs/toolkit'] || deps['jotai']),
+    storeType: deps['pinia'] ? 'pinia' : (deps['vuex'] ? 'vuex' : (deps['zustand'] ? 'zustand' : (deps['@reduxjs/toolkit'] ? 'redux-toolkit' : (deps['jotai'] ? 'jotai' : null)))),
     hasESLint: !!(deps['eslint'] || fs.existsSync(path.join(cwd, '.eslintrc.js')) || fs.existsSync(path.join(cwd, 'eslint.config.js'))),
     hasElementUI: !!(deps['element-ui']),
     hasElementPlus: !!(deps['element-plus']),
-    uiLib: deps['element-plus'] ? 'element-plus' : (deps['element-ui'] ? 'element-ui' : (deps['tdesign-vue-next'] ? 'tdesign' : null)),
+    hasAntd: !!(deps['antd'] || deps['@ant-design/icons']),
+    hasMUI: !!(deps['@mui/material']),
+    uiLib: deps['element-plus'] ? 'element-plus' : (deps['element-ui'] ? 'element-ui' : (deps['tdesign-vue-next'] ? 'tdesign' : (deps['tdesign-react'] ? 'tdesign' : (deps['antd'] ? 'antd' : (deps['@mui/material'] ? 'mui' : null))))),
   };
 }
 
@@ -331,6 +342,7 @@ async function cmdInit(options) {
     dep: 'dep 共享包',
     'vue2-app': 'Vue 2 微应用',
     'vue3-app': 'Vue 3 应用',
+    'react-app': 'React 应用',
     root: 'monorepo 根目录',
     standalone: '独立仓库（通用）',
   };
@@ -338,11 +350,13 @@ async function cmdInit(options) {
   if (stack) {
     const parts = [];
     if (stack.vueVersion) parts.push(`Vue ${stack.vueVersion}`);
+    if (stack.reactVersion) parts.push(`React ${stack.reactVersion.split('.')[0]}`);
+    if (stack.framework === 'react' && !stack.reactVersion) parts.push('React');
     if (stack.builder) parts.push(stack.builder === 'vite' ? 'Vite' : 'Vue CLI');
     if (stack.microFE) parts.push(stack.microFE);
     if (stack.hasTypeScript) parts.push('TypeScript');
     if (stack.uiLib) parts.push(stack.uiLib);
-    if (stack.hasRouter) parts.push('Vue Router');
+    if (stack.routerType) parts.push(stack.routerType);
     if (stack.storeType) parts.push(stack.storeType);
     if (stack.hasESLint) parts.push('ESLint');
     if (parts.length > 0) console.log(`  检测到: ${parts.join(' + ')}`);
