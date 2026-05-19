@@ -33,29 +33,29 @@
 不要死板遵循步骤。定义成功形态并自主迭代。
 清晰的成功标准赋予你独立闭环执行的能力。
 
-#### 规则七：显式暴露冲突，拒绝折中调和（Surface conflicts, don't average them）
+#### 规则五：显式暴露冲突，拒绝折中调和（Surface conflicts, don't average them）
 
 若两种模式相互矛盾，明确择一（优先更新或更经测试的版本）。
 阐明选择理由。将另一处标记为待清理项。
 切勿强行融合冲突范式。
 
-#### 规则八：落笔前先阅读（Read before you write）
+#### 规则六：落笔前先阅读（Read before you write）
 
 添加代码前，通读该文件的导出接口、直接调用方及公共工具函数。
 "看似互不干涉"是最危险的判断。若不理解现有代码为何如此设计，先提问。
 
-#### 规则十：关键步骤后强制设立检查点（Checkpoint after every significant step）
+#### 规则七：关键步骤后强制设立检查点（Checkpoint after every significant step）
 
 总结已完成事项、已验证结果及剩余待办。
 若无法向我清晰描述当前状态，绝不可继续推进。
 若丢失上下文或逻辑偏离，立即暂停并重新声明当前状态。
 
-#### 规则十一：严格遵从代码库既有规范，即便持保留意见（Match the codebase's conventions, even if you disagree）
+#### 规则八：严格遵从代码库既有规范，即便持保留意见（Match the codebase's conventions, even if you disagree）
 
 在代码库内部：规范一致性 > 个人技术偏好。
 若确信某规范存在实质危害，请显式提出。切勿暗中另起范式。
 
-#### 规则十二：显式失败（Fail loud）
+#### 规则九：显式失败（Fail loud）
 
 若有步骤被静默跳过，宣称"已完成"即为错误。
 若有测试被跳过，宣称"测试通过"即为错误。
