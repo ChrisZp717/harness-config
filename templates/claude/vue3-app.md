@@ -87,50 +87,12 @@
 
 > 触发条件: 编辑 `src/main.ts`、`vite.config.ts`、`vue.config.js`、`src/router/` 或 `src/store/modules/qiankun.ts` 时
 
-#### Vite 项目（推荐）：使用 vite-plugin-qiankun
-
-- 安装 `vite-plugin-qiankun`，在 `vite.config.ts` 中注册插件：
-  ```ts
-  import qiankun from 'vite-plugin-qiankun'
-  plugins: [qiankun('app-name', { useDevMode: true })]
-  ```
-  第一个参数必须与主应用注册的 name 一致
-- 入口文件使用 `renderWithQiankun` 和 `qiankunWindow`（从 `vite-plugin-qiankun/dist/helper` 导入），不要直接写 `export function mount`
-- devServer 配置 `cors: true` + `origin: 'http://localhost:<port>'`，不要用 `headers` 方式
-- `base` 设置为子应用部署路径（如 `/micro-app-goview/`）
-- 插件自动处理 UMD 包装，不需要手动配置 `build.lib` 或 externals
-
-#### Vue CLI 项目（存量）：手动导出生命周期
-
-- `vue.config.js` 配置 `output.library` + `output.libraryTarget: 'umd'`
-- devServer 必须配置 `headers: { 'Access-Control-Allow-Origin': '*' }`
-- 入口文件手动导出 `bootstrap`、`mount`、`unmount`
-
-#### App 创建与挂载
-
-- **懒初始化**：Vue app 和 router 必须在函数内创建（如 `appInit(container, routerBase)`），不要在模块顶层 `createApp`，否则 qiankun 容器未就绪
-- **容器作用域**：挂载时使用 `container.querySelector('#app')` 而非直接 `document.querySelector('#app')`，确保挂载在 qiankun 分配的容器内
-- **unmount 清理**：销毁 app 实例并置 null，删除 `window.__QIANKUN_PROPS__`，清除全局事件监听和定时器
-- **独立运行兼容**：通过 `qiankunWindow.__POWERED_BY_QIANKUN__` 判断运行模式，微应用模式走 qiankun 生命周期，独立模式直接调用 `appInit()`，方便本地开发调试
-
-#### 与主应用通信
-
-- **Props 接收**：主应用通过 `mount(props)` 传入的数据（token、accountId、projectId 等）存入专用 Pinia store（如 `useQiankunStore`），不要在组件中直接使用 `props`
-- **Props 更新**：监听 `window` 上的 `qiankun-props-change` CustomEvent，在主应用动态更新 props 时同步刷新 store
-- **向外通知**：通过 `window.dispatchEvent(new CustomEvent('event-name', { detail: {...} }))` 向主应用发送信号（如 `micro-auth-failed` 认证失败），不要使用 `window.EventBus`
-- 不要直接访问其他微应用的 DOM 或内部状态
-
-#### 路由
-
-- 路由 base 从 `mount` 收到的 `props.routerBase` 动态获取，qiankun 模式下覆盖 `VITE_PUBLIC_PATH`
-- 路由实例在 `appInit()` 内创建，不要提前创建（base 可能因运行模式不同而变化）
-- 路由守卫中检查认证：token 从 qiankun store 而非 localStorage 读取
-
-#### 认证与请求
-
-- Token 由主应用通过 props 传入，存储在 qiankun store 中
-- Axios 拦截器在微应用模式下从 qiankun store 读取 token，独立模式下使用 localStorage
-- 认证失败时 dispatch `micro-auth-failed` CustomEvent 通知主应用处理
+- **Vite（推荐）**: `vite-plugin-qiankun`，`plugins: [qiankun('app-name', { useDevMode: true })]`，name 必须与主应用一致。入口用 `renderWithQiankun` + `qiankunWindow`。devServer 配 `cors: true` + `origin`。插件自动 UMD
+- **Vue CLI（存量）**: `output.library` + `output.libraryTarget: 'umd'`，CORS headers，手动导出生命周期
+- **App 创建**: 函数内懒初始化 `appInit(container, routerBase)`，不模块顶层 `createApp`。挂载用 `container.querySelector('#app')`。`qiankunWindow.__POWERED_BY_QIANKUN__` 区分独立/微应用模式
+- **通信**: Props → Pinia store（`useQiankunStore`），监听 `qiankun-props-change` 事件同步。向外通知用 `window.dispatchEvent(new CustomEvent(...))`，不用 `window.EventBus`
+- **路由**: base 从 `props.routerBase` 动态获取，路由在 `appInit()` 内创建。Token 从 qiankun store 读取
+- **认证**: Token 由主应用通过 props 传入，axios 拦截器按模式切换来源。认证失败 dispatch `micro-auth-failed`
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 

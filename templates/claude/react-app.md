@@ -63,23 +63,15 @@
 
 ### React 代码规范
 
-- 使用函数式组件 + Hooks，不要使用 Class 组件
-- 组件名 PascalCase，文件名 PascalCase（与组件名一致）
-- Props 必须有 TypeScript 类型定义：`interface Props { ... }` 或 `type Props = ...`
-- 使用 `useState` / `useReducer` 管理局部状态，全局状态使用 Zustand 或 Redux Toolkit
-- 自定义 Hook 以 `use` 开头（如 `useFetch`、`useAuth`），放在 `src/hooks/` 下
-- 使用 React Router v6 进行路由管理
-- 样式方案：CSS Modules（`.module.scss`）或 Tailwind CSS，不要写全局样式
+- 函数式组件 + Hooks，PascalCase，Props TypeScript 类型定义
+- `useState`/`useReducer` 局部状态，Zustand/Redux Toolkit 全局状态
+- React Router v6，CSS Modules 或 Tailwind CSS，不写全局样式
 
 ### 禁止事项
 
-- 不要在组件内硬编码 API 地址 —— 使用环境变量或配置文件
-- 不要在 JSX 中写复杂逻辑 —— 提取为变量或函数
-- 不要在 `useEffect` 中遗漏依赖项（React 18 Strict Mode 下会重复执行）
-- 不要引入 moment.js —— 使用 dayjs 或最新的浏览器时间 API
-- 不要使用 `any` 类型 —— 至少用 `unknown` 或 `Record<string, unknown>`
-- 不要直接操作 DOM（`document.querySelector` 等）—— 使用 ref（`useRef`）
-- 不要提交 `console.log` / `debugger` 到仓库
+- 不硬编码 API 地址、不用 `any` 类型（至少 `unknown`）
+- `useEffect` 不遗漏依赖项，不直接操作 DOM（用 `useRef`）
+- 不引入 moment.js —— 用 dayjs 或浏览器 API
 
 ## 按上下文激活规则 (CONTEXTUAL)
 
@@ -87,33 +79,21 @@
 
 ### 目录规范
 
-> 触发条件: 新建文件或移动文件时
+> 触发条件: 新建文件时
 
-- 组件放在 `src/components/` 下，按功能分子目录
-- 页面放在 `src/pages/` 或 `src/views/` 下，与路由路径对应
-- 自定义 Hook 放在 `src/hooks/` 下
-- API 请求放在 `src/api/` 或 `src/services/` 下
-- 类型定义放在 `src/types/` 下
-- 静态资源放在 `src/assets/` 下
+- 组件 `src/components/`，页面 `src/pages/`，Hook `src/hooks/`，API `src/api/`，类型 `src/types/`，资源 `src/assets/`
 
 ### 状态管理
 
 > 触发条件: 添加/修改全局状态时
 
-- 新增全局状态前，确认是否可以用组件组合或 Context 替代
-- Zustand store 保持小而专注，按业务领域拆分，不要写巨型 store
-- Redux Toolkit 使用 `createSlice` 组织 reducer + actions，不用手写 action types
-- 异步状态（loading/error/data）使用 React Query（TanStack Query）管理，不要手动在 store 中维护
+- 优先组件组合或 Context，避免滥用全局 store。Zustand 按业务拆分，Redux Toolkit 用 `createSlice`。异步状态用 React Query（TanStack Query）
 
 ### 微前端约束
 
-> 触发条件: 编辑 `src/main.tsx`、构建配置或涉及路由配置时
+> 触发条件: 编辑 `src/main.tsx` 或构建/路由配置时
 
-- 入口文件 `src/main.tsx` 必须导出生命周期：`bootstrap`、`mount`、`unmount`
-- 构建输出必须为 UMD 格式
-- devServer 必须配置 CORS 头：`Access-Control-Allow-Origin: *`
-- 通过 externals 排除主应用注入的依赖，不要在 `dependencies` 中重复安装
-- 路由 base 必须与主应用注册的 `activeRule` 匹配
+- 导出生命周期 `bootstrap`/`mount`/`unmount`，构建输出 UMD，devServer CORS，externals 排除主应用注入依赖，路由 base 匹配 `activeRule`
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 
