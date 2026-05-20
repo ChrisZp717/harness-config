@@ -27,20 +27,11 @@
       "Bash(npm: install, uninstall, update, publish, link)",
       "Bash(npx: *)",
       "Edit(**/*.lock)",
-      "Edit(**/package.json)"
-    ],
-
-    "additionalAllow": [
-      "Edit(src/**/*.vue)",
-      "Edit(src/**/*.ts)",
-      "Edit(src/**/*.tsx)",
-      "Edit(src/**/*.js)",
-      "Edit(src/**/*.scss)",
-      "Edit(src/**/*.css)"
+      "Edit(**/package.json)",
+      "Edit(src/**)"
     ]
   },
 
   "model": "claude-sonnet-4-6"
-
   // ═══ HARNESS:CUSTOM — 以下为项目自有配置，harness sync 不会覆盖 ═══
 }

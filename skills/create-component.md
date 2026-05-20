@@ -19,20 +19,15 @@ description: 按项目模板创建 Vue 组件（Vue 2 / Vue 3）
 
 ```vue
 <template>
-  <div class="{{kebab-name}}">
-
-  </div>
+  <div class="{{kebab-name}}"></div>
 </template>
 
 <script setup lang="ts">
-interface Props {
-}
+interface Props {}
 
-const props = withDefaults(defineProps<Props>(), {
-});
+const props = withDefaults(defineProps<Props>(), {});
 
-interface Emits {
-}
+interface Emits {}
 
 const emit = defineEmits<Emits>();
 </script>
@@ -48,16 +43,47 @@ const emit = defineEmits<Emits>();
 
 ```vue
 <template>
-  <div class="{{kebab-name}}">
-
-  </div>
+  <div class="{{kebab-name}}"></div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+import { Component, Emit, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Action, Getter, Mutation, State } from 'vuex-class';
 
-@Component
+// 和引用间换行
+@Component({
+    // 注意顺序
+    components: {},
+})
 export default class {{pascal-name}} extends Vue {
+    // 注意顺序，不同板块之间换行
+    @Prop({ default: '' }) public testProp: string;
+    @Prop({ default: '' }) public testProp1: string;
+
+    public testValue: string = '';
+    public testValue2: string = '';
+
+    // get函数之间换行
+    public get testGet() {}
+
+    // 注意四种类别的引用顺序
+    @Action('testAction') public testAction: (data: string) => Promise<string>;
+    @Getter('testGetter') public testGetter: string;
+    @Mutation('testMutation') public testMutation: (data: string) => void;
+    @State('testState') public testState: string;
+
+    // methods之间换行
+    public testFunction(val: string) {}
+
+    public created() {}
+
+    public mounted() {}
+
+    @Watch('watchVal')
+    public testWatch() {}
+
+    @Emit()
+    public testEmit() {}
 }
 </script>
 

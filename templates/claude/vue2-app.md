@@ -91,6 +91,14 @@
 - 通过 `externals` 排除主应用注入的依赖，不要在 `dependencies` 中重复安装
 - 微应用路由 base 必须与主应用注册的 `activeRule` 匹配
 
+### Vue 2 组件结构规范
+
+> 触发条件: 编辑 `src/**/*.vue` 文件时
+
+- class member 顺序：`@Prop` → public data → getter → `@Action` → `@Getter` → `@Mutation` → `@State` → methods → lifecycle → `@Watch` → `@Emit`，板块之间空行分隔
+- import：`vue-property-decorator` 在前，`vuex-class` 在后；`@Component` 与 import 之间空行分隔
+- 完整模板见 `.claude/skills/create-component.md`，提交时自动校验结构
+
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 
 ## 项目概述
