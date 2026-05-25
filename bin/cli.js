@@ -437,7 +437,7 @@ async function cmdInit(options) {
     const skillsDir = path.join(claudeDir, 'skills');
 
     try {
-      const hookFiles = fs.readdirSync(hooksPath('')).filter(f => f.endsWith('.sh'));
+      const hookFiles = fs.readdirSync(hooksPath('')).filter(f => /\.(sh|js)$/.test(f));
       hookFiles.forEach(f => copyFile(hooksPath(f), path.join(hooksDir, f)));
       console.log(`  ✓ hooks: ${hookFiles.join(', ')}`);
     } catch {

@@ -40,6 +40,18 @@
     ]
   },
 
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash(git: commit)",
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/format-code.sh\"" },
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-commit-check.sh\"" }
+        ]
+      }
+    ]
+  },
+
   "model": "claude-sonnet-4-6"
 
   // ═══ HARNESS:CUSTOM — 以下为项目自有配置，harness sync 不会覆盖 ═══
