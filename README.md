@@ -114,6 +114,7 @@ harness-config/
 ## 升级
 
 ```bash
-npm update @pkpmcloud/harness-config
+# 必须加 @latest，否则 npm 的 ^ 范围会阻止跨 minor 升级
+npm install -D @pkpmcloud/harness-config@latest --registry=http://222.249.116.8:9010/
 npx harness sync
 ```

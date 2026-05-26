@@ -72,6 +72,7 @@
 - 不硬编码 API 地址、不用 `any` 类型（至少 `unknown`）
 - `useEffect` 不遗漏依赖项，不直接操作 DOM（用 `useRef`）
 - 不引入 moment.js —— 用 dayjs 或浏览器 API
+- 更新 0.x 内部包必须用 `@latest`（`^` 在 1.0 前不跨 minor，行为等同 `~`）
 
 ## 按上下文激活规则 (CONTEXTUAL)
 

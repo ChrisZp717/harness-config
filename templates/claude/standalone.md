@@ -68,6 +68,7 @@
 - 文件名 kebab-case，导出符号 camelCase（函数）/ PascalCase（类/组件）
 - 不要使用 `any` 类型 —— 至少用 `unknown`
 - 不要硬编码敏感信息（API 地址、密钥等）
+- 更新 0.x 内部包必须用 `@latest`（`^` 在 1.0 前不跨 minor，行为等同 `~`）
 
 <!-- ═══ HARNESS:CUSTOM — 以下为项目自有信息，请按实际情况填写，harness sync 不会覆盖 ═══ -->
 

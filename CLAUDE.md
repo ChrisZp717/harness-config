@@ -65,6 +65,7 @@
 - 不要在包内硬编码环境相关的值（API 地址、token 等）—— 通过配置传入
 - 不要引入重量级依赖（如整个 moment.js）—— 共享包应保持轻量
 - 不要导出未完成的实验性 API
+- 更新 0.x 内部包必须用 `@latest`（`^` 在 1.0 前不跨 minor，行为等同 `~`）
 
 ## 按上下文激活规则 (CONTEXTUAL)
 
@@ -129,3 +130,4 @@ git push origin master
 - **必须更新 README.md**：回顾上次发版以来的变更，对照 README 各章节确认无遗漏（新增/删除模板、CLI 功能变更、模板结构变化、规则数量变更、目录结构调整）
 - **必须同步自身 CLAUDE.md**：执行 `npx harness sync` 确保 `.claude/settings.json` 与最新模板一致，然后恢复 CUSTOM 区内容
 - **CLI 改动必须验证**：改 `bin/cli.js` 后至少执行 `node -c bin/cli.js`、`npx harness check`、`npx harness init -t vue3-app`
+- **下游升级必须用 `@latest`**：`npm install -D @pkpmcloud/harness-config@latest`（`^` 在 1.0 前不跨 minor，`^0.5.5` 永远升不到 0.7.0）

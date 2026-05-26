@@ -77,6 +77,7 @@
 - 不要在 `watch` / `watchEffect` 中修改被监听的状态（会导致无限循环）
 - 不要在组件内硬编码 API 地址 —— 使用环境变量或配置文件
 - 不要使用 `any` 类型 —— 至少用 `unknown` 或 `Record<string, unknown>`
+- 更新 0.x 内部包必须用 `@latest`（`^` 在 1.0 前不跨 minor，行为等同 `~`）
 
 ## 按上下文激活规则 (CONTEXTUAL)
 
